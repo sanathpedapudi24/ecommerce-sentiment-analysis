@@ -1,0 +1,208 @@
+\chapter{Methodologies and Literature Review}\label{ch:method}
+
+\section{Goals and Approach}
+The goal of the project was a working system built around an accurate classifier: one that turns raw customer reviews into a sentiment label, stores every prediction, serves predictions on request, and reports the results to people who do not read code. The work was carried out in four stages, each building on the one before:
+\begin{enumerate}
+    \item \textbf{Study the problem:} review the literature on sentiment analysis, text representation, classification under class imbalance, and model serving, to decide what a sound baseline looks like.
+    \item \textbf{Prepare the data:} clean the raw reviews, derive sentiment labels from star ratings, explore the data, and freeze a stratified train, validation, and test split.
+    \item \textbf{Build and select the model:} compare candidate representations and classifiers on validation macro-F1, then score the single winner once on the held-out test set against fixed acceptance gates.
+    \item \textbf{Deliver the system:} persist reviews and predictions in a relational database, serve the model through a REST API, and report results through web and Power BI dashboards.
+\end{enumerate}
+The rest of this chapter follows the same order: the literature first, then the data, the architecture, and the methods.
+
+\section{Literature Review}
+The literature relevant to this project falls into three strands: how sentiment is expressed in review text, how to learn and evaluate fairly when one class dominates, and how a trained model becomes a service that others can rely on. Text representation and the candidate algorithms are covered in the two sections that follow.
+
+\subsection{Sentiment Analysis in E-Commerce}
+Sentiment analysis, sometimes called opinion mining, is the branch of natural language processing concerned with extracting subjective states---approval, frustration, indifference---from text \cite{sentiment_intro}. In e-commerce, the raw material is the customer review: voluntary, unstructured, and written in the customer's own words rather than the company's. Turning that material into a structured signal is what allows a retailer to act on feedback at catalogue scale.
+
+Pang and Lee \cite{pang_lee} established early on that sentiment classification is not ordinary topic classification. A topic classifier can lean on domain vocabulary; a sentiment classifier must read polarity, and polarity is carried by small words: intensifiers, downtoners, and above all negation. Their finding has practical consequences that show up directly in this project: a pipeline that deletes the word \textit{``not''} as a stop word will read \textit{``didn't like the fabric''} as approval. Handling negation correctly therefore comes first.
+
+A second theme in the literature is the ambiguity of the middle. Three-star reviews resist clean classification because they genuinely mix praise and complaint, and ratings themselves are only a proxy for sentiment---a customer can write a warm paragraph under a three-star rating or a bitter one under four stars. This proxy-label problem, discussed at length by Liu \cite{sentiment_intro}, means a neutral class should be expected to underperform the polar classes, and evaluation should plan for that from the start.
+
+\subsection{Learning under Class Imbalance}
+He and Garcia \cite{class_imbalance} survey why imbalance breaks naive learning: accuracy rewards the majority, so a classifier that always predicts \textit{positive} would score 77\% on this dataset while detecting zero unhappy customers. Three standard countermeasures were applied together. First, stratified sampling keeps class proportions identical across train, validation, and test partitions. Second, cost-sensitive weighting ($w_c \propto N / (|\mathcal{C}|\, N_c)$) was used where the estimator supports it. Third, and most important for reporting, model selection was driven by macro-F1,
+\begin{equation}
+\text{Macro-F1} = \frac{1}{|\mathcal{C}|} \sum_{c \in \mathcal{C}} \frac{2\,\text{Precision}_c \, \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c},
+\end{equation}
+which weighs the 10.5\% negative class exactly as heavily as the 77\% positive one.
+
+\subsection{Serving and Operationalization}
+The final strand of relevant literature concerns deployment rather than modelling. Fielding's REST architectural style \cite{rest_api} motivates exposing inference as stateless HTTP resources with JSON contracts; Grinberg \cite{flask} provides the Flask idiom used for the implementation; and relational persistence in ANSI SQL \cite{sqlite} supplies the audit layer that business intelligence tools such as Power BI can query directly. Together these sources set the bar for this project: a model is ready only when it can be reproduced, audited, and queried.
+
+Table~\ref{tab:lit} summarises the main works reviewed and how each one shaped this project.
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ref.} & \textbf{Work} & \textbf{Use in this project} \\
+\midrule
+\cite{sentiment_intro} & Liu, sentiment analysis survey & Three-class framing; neutral reviews expected to be hardest \\
+\cite{pang_lee} & Pang and Lee, opinion mining & Negation words kept instead of removed as stop words \\
+\cite{tfidf} & Salton and Buckley, term weighting & TF-IDF compared against raw Bag-of-Words counts \\
+\cite{naive_bayes} & McCallum and Nigam, Naive Bayes for text & Multinomial Naive Bayes as the main candidate \\
+\cite{class_imbalance} & He and Garcia, imbalanced learning & Stratified splits, class weights and macro-F1 selection \\
+\cite{random_forest}, \cite{gradient_boosting} & Breiman; Friedman, tree ensembles & Random Forest and HistGradientBoosting benchmarks \\
+\cite{rest_api} & Fielding, REST architecture & Stateless JSON endpoints for the prediction API \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of the Reviewed Literature}
+\label{tab:lit}
+\end{table}
+
+\section{Text Representation Techniques}
+Machine learning estimators consume numbers, not sentences, so reviews must be mapped into a vector space. Two classical representations dominate practice and were both benchmarked here.
+
+\subsection{Bag-of-Words (BoW)}
+The Bag-of-Words model \cite{bag_of_words} treats a document as a multiset of its tokens, discarding word order but keeping counts. Given a vocabulary $\mathcal{V} = \{w_1, \dots, w_m\}$ built from the training corpus, a document $d_i$ becomes a sparse vector $\mathbf{x}_i \in \mathbb{R}^m$ where
+\begin{equation}
+x_{ij} = f(w_j, d_i),
+\end{equation}
+the raw count of term $w_j$ in document $d_i$. Extending the vocabulary to bigrams recovers a slice of the word order that the unigram model throws away: phrases like \textit{``felt cheap''}, \textit{``runs small''}, and \textit{``highly recommend''} become single features, and they turn out to be among the most discriminative signals in retail reviews.
+
+\subsection{Term Frequency--Inverse Document Frequency (TF-IDF)}
+Raw counts over-reward words that are common everywhere. Salton and Buckley's TF-IDF weighting \cite{tfidf} corrects this by scaling each term by how rare it is across the corpus. With sublinear term frequency and smoothed inverse document frequency,
+\begin{equation}
+\text{TF}(t, d) = 1 + \log f(t, d), \qquad
+\text{IDF}(t, \mathcal{D}) = \log\!\left(\frac{1 + |\mathcal{D}|}{1 + |\{d : t \in d\}|}\right) + 1,
+\end{equation}
+\begin{equation}
+\text{TF-IDF}(t, d, \mathcal{D}) = \text{TF}(t, d) \times \text{IDF}(t, \mathcal{D}).
+\end{equation}
+Vectors are then $L_2$-normalized so that long reviews do not dominate short ones purely by length. Whether this reweighting helps depends on the classifier; the experiments in Chapter~\ref{ch:results} show the answer is not obvious a priori.
+
+\section{Candidate Classification Algorithms}
+
+\subsection{Multinomial Naive Bayes (MNB)}
+Multinomial Naive Bayes is the classical probabilistic text classifier \cite{naive_bayes}. It applies Bayes' theorem under the assumption that token counts are conditionally independent given the class:
+\begin{equation}
+P(c \mid \mathbf{x}) \propto P(c) \prod_{j=1}^{m} P(w_j \mid c)^{x_j}, \qquad c \in \{\text{negative}, \text{neutral}, \text{positive}\}.
+\end{equation}
+Laplace smoothing with strength $\alpha$ keeps unseen terms from zeroing out a class:
+\begin{equation}
+P(w_j \mid c) = \frac{N_{cj} + \alpha}{N_c + \alpha\,|\mathcal{V}|},
+\end{equation}
+where $N_{cj}$ is the count of term $w_j$ in class $c$ and $N_c$ the total token count of that class. The independence assumption is demonstrably false for language, yet MNB stays competitive on sparse text: it trains in seconds, calibrates reasonably with count features, and degrades gracefully \cite{naive_bayes}.
+
+\subsection{Regularized Logistic Regression}
+Logistic Regression takes the discriminative route, modelling class posteriors directly through the softmax over linear scores \cite{logistic_regression}:
+\begin{equation}
+P(y = c \mid \mathbf{x}) = \frac{\exp(\mathbf{w}_c^{\top}\mathbf{x} + b_c)}{\sum_{k \in \mathcal{C}} \exp(\mathbf{w}_k^{\top}\mathbf{x} + b_k)}.
+\end{equation}
+With vocabularies in the tens of thousands, an $L_2$ penalty is essential to keep weights finite and generalization intact:
+\begin{equation}
+\min_{\mathbf{w}} \; -\sum_{i=1}^{N} \log P(y_i \mid \mathbf{x}_i) \;+\; \frac{1}{2C} \sum_{c} \|\mathbf{w}_c\|_2^{2},
+\end{equation}
+where $C$ controls inverse regularization strength and was tuned over a log-uniform range.
+
+\subsection{Tree Ensembles: Random Forest and HistGradientBoosting}
+Random Forests \cite{random_forest} aggregate decorrelated decision trees trained on bootstrap samples with random feature subsets; gradient boosting \cite{gradient_boosting} instead builds trees sequentially, each correcting the residual errors of the ensemble so far, with the modern histogram-based variant (HistGradientBoosting) offering large speedups. Both are strong general-purpose learners, but sparse text is hostile territory for axis-aligned splits: a forest must carve a space of tens of thousands of mostly-zero columns. Following common practice, the boosting candidate here was fed a dense 50-dimensional TruncatedSVD projection of the TF-IDF matrix rather than the raw sparse features.
+
+\section{Data Collection and Preparation}
+\subsection{Dataset and Cleaning}
+The cleaning pipeline (\texttt{src/data/clean.py}) applies three deterministic rules, and every dropped row is accounted for in the generated data quality report. Table~\ref{tab:data_cleaning} summarizes the audit trail.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Cleaning Step} & \textbf{Rows Dropped} & \textbf{Rows Remaining} \\
+\midrule
+Raw CSV ingestion & 0 & 23,486 \\
+Null / empty review text & 845 & 22,641 \\
+Exact duplicate reviews & 1 & 22,640 \\
+Invalid ratings (outside 1--5) & 0 & 22,640 \\
+\bottomrule
+\end{tabular}
+\caption{Data Cleaning Pipeline Summary}
+\label{tab:data_cleaning}
+\end{table}
+
+\subsection{Label Derivation and Class Balance}
+Star ratings map to sentiment labels as follows: ratings 1--2 become \textbf{negative} (2,370 reviews, 10.47\%), rating 3 becomes \textbf{neutral} (2,823 reviews, 12.47\%), and ratings 4--5 become \textbf{positive} (17,447 reviews, 77.06\%). The model's input text is the review title concatenated with the review body. Figure~\ref{fig:label_dist} shows the resulting class distribution---the imbalance that dictates every downstream evaluation choice.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{Chapters/label_distribution.png}
+\caption{Sentiment Label Distribution across 22,640 Clean Reviews}
+\label{fig:label_dist}
+\end{figure}
+
+\subsection{Exploratory Data Analysis}
+Exploratory analysis also looked at ratings by department and at review length. Ratings differ modestly across departments, and review length centres near 62 words, with only 0.6\% of reviews under ten words; very short text gives the model little evidence to work with. The most frequent terms per class (Figure~\ref{fig:top_terms}) already hint at the vocabulary the classifier will rely on.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{Chapters/top_terms_per_class.png}
+\caption{Most Frequent Terms per Sentiment Class}
+\label{fig:top_terms}
+\end{figure}
+
+\section{System Architecture}
+The system was designed as a set of cooperating parts rather than one monolithic script. Figure~\ref{fig:sys_arch} shows the complete architecture with the real tools used at each step. Blue arrows trace the main path, from the raw dataset to a trained model and on to the web UI; grey arrows show storage and reporting traffic.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{diagrams/system_architecture.png}
+\caption{End-to-End System Architecture}
+\label{fig:sys_arch}
+\end{figure}
+
+The architecture has four groups, fed by one data source:
+\begin{enumerate}
+    \item \textbf{Offline training:} pandas cleans the 23,486 raw Kaggle reviews, derives sentiment labels from star ratings, and freezes a stratified split; the negation-aware \texttt{TextPreprocessor} and scikit-learn then vectorize the text and fit the tuned Multinomial Naive Bayes classifier.
+    \item \textbf{Storage:} cleaned reviews, model versions, and predictions live in SQLite (four tables, seven reporting views); the trained pipeline is saved as one versioned \texttt{model.joblib} artifact, and the registry marks exactly one version as active.
+    \item \textbf{Serving:} a Flask REST API loads the active artifact once at start-up, serves single and batch predictions, and writes every prediction back to SQLite.
+    \item \textbf{Reporting:} the review analyzer page and the web dashboard call the API from the user's browser, while the Power BI report reads CSV exports of the SQL views.
+\end{enumerate}
+
+Two design decisions matter most. First, preprocessing, vectorization, and classification live inside a single scikit-learn \texttt{Pipeline} object, so serving loads exactly the artifact that training produced, and the two cannot drift apart. Second, all configuration (paths, seed, split ratios, API limits) lives in one \texttt{config.yaml}, so the pipeline reruns identically from a fresh clone.
+
+\section{Algorithms and Methods}
+Figure~\ref{fig:ml_pipeline} lays out the training pipeline from the cleaned corpus to a versioned artifact. Every stage is a step of one scikit-learn pipeline, and the held-out test partition (dashed arrow) is used only once, at the release-gate stage.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{diagrams/ml_pipeline.png}
+\caption{NLP and Machine Learning Training Pipeline}
+\label{fig:ml_pipeline}
+\end{figure}
+
+\subsection{Negation-Preserving Text Preprocessing}
+The custom \texttt{TextPreprocessor} is a scikit-learn transformer, so it travels inside the pipeline artifact. It lowercases text; strips URLs, HTML tags, digits, and punctuation; expands contractions so that \textit{``didn't''} and \textit{``dont''} become \textit{``not''}; removes the NLTK English stop-word list \textit{minus} the negation markers; and lemmatizes with WordNet \cite{nltk}. The contraction fix looks minor, but its effect was measurable: correcting negation handling raised test macro-F1 from 0.6556 (model v1.0.0) to 0.6602 (v1.1.0).
+
+\subsection{Splitting, Tuning, and Model Selection}
+The 22,640 reviews split into 15,848 training, 3,396 validation, and 3,396 test rows under seed 42, with identical class ratios in each partition. Every candidate---the two Naive Bayes baselines, Logistic Regression, Random Forest, and HistGradientBoosting over SVD-projected features---was tuned with stratified 5-fold cross-validation on the training partition and compared strictly on \textbf{validation macro-F1}. The test set was touched exactly once, for the final score of the selected model. The winner, a tuned MultinomialNB over 1--2 gram Bag-of-Words ($\alpha = 0.5$, learned class prior), serializes to a 2.77 MB \texttt{model.joblib} accompanied by \texttt{metadata.json} (data hash, seed, library versions, metrics) so that any future run can be audited against it.
+
+\subsection{Relational Database Schema and Analytical Views}
+Persistence uses SQLite through SQLAlchemy, with the schema written in ANSI SQL so it ports to PostgreSQL unchanged. Four tables carry the system: \texttt{reviews} (the immutable source data), \texttt{model\_runs} (the version registry, with a partial unique index guaranteeing exactly one active model), \texttt{predictions} (every inference, tagged by model version and source), and \texttt{term\_stats} (per-class informative terms for reporting). Figure~\ref{fig:db_er} shows the four tables, their foreign keys (arrow labels), the seven reporting views built over them, and the two dashboards that read those views.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{diagrams/database_schema.png}
+\caption{Relational Database Schema and Reporting Views}
+\label{fig:db_er}
+\end{figure}
+
+The views---\texttt{vw\_sentiment\_overview}, \texttt{vw\_sentiment\_by\_department}, \texttt{vw\_rating\_vs\_predicted}, \texttt{vw\_negative\_reviews}, \texttt{vw\_model\_performance}, \texttt{vw\_api\_usage}, and \texttt{vw\_top\_terms}---are the single source of truth for both dashboards. Ingestion is idempotent: re-running the data pipeline inserts nothing twice because every review carries a content hash enforced by a UNIQUE constraint.
+
+\subsection{Flask REST API Architecture}
+The serving layer is a Flask 3.0 application built around an application factory. Figure~\ref{fig:api_arch} traces a prediction request from the client to the JSON response, including the validation branch that rejects malformed input before it reaches the model.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{diagrams/api_architecture.png}
+\caption{Flask REST API and Serving Architecture}
+\label{fig:api_arch}
+\end{figure}
+
+Three engineering properties carry most of the weight:
+\begin{itemize}
+    \item \textbf{Startup discipline:} the app fails fast if the database or model artifact is unavailable, and loads the pipeline once into a memory-resident \texttt{ModelService}, which is how single predictions sustain $p_{50} \approx 24$ ms and $p_{95} \approx 134$ ms against the 200 ms budget.
+    \item \textbf{Contract validation:} payloads are checked before inference---non-JSON bodies get HTTP 400, empty or oversized text gets HTTP 422, batches are capped at 100 items, and requests beyond 1 MB get HTTP 413. Every error returns the same JSON shape.
+    \item \textbf{Privacy-preserving logs:} the logging middleware records method, path, status, and duration for each request, and deliberately never records review text, so customer data stays out of the logs.
+\end{itemize}

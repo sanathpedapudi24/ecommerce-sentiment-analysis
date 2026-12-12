@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-24T12:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="api-arch" name="Flask REST API Service Architecture">
+    <mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="cl" value="Client Apps / Browsers&#xa;• Single-page UI&#xa;• Executive Dashboard&#xa;• External REST Clients" style="shape=actor;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0288D1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="160" width="130" height="150" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="fl" value="Flask REST API Server (src/api/app.py)&#xa;Port 5000 / Gunicorn WSGI" style="swimlane;fontStyle=1;align=center;fillColor=#FFF3E0;strokeColor=#EF6C00;" vertex="1" parent="1">
+          <mxGeometry x="260" y="60" width="460" height="420" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="fl_mw" value="Middleware Layer&#xa;• Timing Middleware (sub-20ms p50 monitoring)&#xa;• ETH-02 Sanitized Structured Logger (No review text logged)&#xa;• X-Model-Version Response Header Injection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;align=left;" vertex="1" parent="fl">
+          <mxGeometry x="20" y="40" width="420" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="fl_sch" value="Input Validation (schemas.py)&#xa;• Max payload size 1 MB limit (HTTP 413)&#xa;• Empty / Whitespace detection (HTTP 422)&#xa;• Batch size cap 100 items (HTTP 422)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;align=left;" vertex="1" parent="fl">
+          <mxGeometry x="20" y="130" width="420" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="fl_ep" value="Endpoint Routers&#xa;• POST /predict (Single inference)&#xa;• POST /predict/batch (Vectorized batch inference)&#xa;• GET /health &amp; GET /model/info (Operational state)&#xa;• GET /reviews &amp; GET /stats (Repository queries)&#xa;• GET /dashboard &amp; GET /dashboard/data (Analytics UI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#EF6C00;align=left;" vertex="1" parent="fl">
+          <mxGeometry x="20" y="220" width="420" height="95" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="fl_ms" value="ModelService Singleton (predict.py)&#xa;Loads active model.joblib once in-memory&#xa;Performs vectorized predict_proba() in ~24 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE0B2;strokeColor=#EF6C00;fontStyle=1;" vertex="1" parent="fl">
+          <mxGeometry x="20" y="335" width="420" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="db" value="SQLite Persistence&#xa;(data/sentiment.db)&#xa;Asynchronous / Sync&#xa;insert_prediction(source='api')" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="810" y="180" width="190" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e_c1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="cl" target="fl_mw" />
+        <mxCell id="e_c2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="fl_mw" target="fl_sch" />
+        <mxCell id="e_c3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="fl_sch" target="fl_ep" />
+        <mxCell id="e_c4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="fl_ep" target="fl_ms" />
+        <mxCell id="e_c5" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;strokeColor=#2E7D32;" edge="1" parent="1" source="fl_ms" target="db" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

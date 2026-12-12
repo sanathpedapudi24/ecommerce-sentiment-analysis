@@ -2,6 +2,15 @@
 
 ## Components
 
+The system architecture is documented with editable **tldraw** (`.tldr`) diagrams and high-resolution PNG exports in `docs/` and `AI&DS Internship Report Template/Chapters/`:
+
+1. **System Architecture**: [`docs/architecture.tldr`](docs/architecture.tldr) (Export: [`docs/architecture.png`](docs/architecture.png))
+2. **ML Pipeline Architecture**: [`docs/ml_pipeline.tldr`](docs/ml_pipeline.tldr) (Export: [`docs/ml_pipeline.png`](docs/ml_pipeline.png))
+3. **Database Schema & Views**: [`docs/database_schema.tldr`](docs/database_schema.tldr) (Export: [`docs/database_schema.png`](docs/database_schema.png))
+4. **Flask REST API Architecture**: [`docs/api_architecture.tldr`](docs/api_architecture.tldr) (Export: [`docs/api_architecture.png`](docs/api_architecture.png))
+
+> **Note on Editing**: Open any `.tldr` file at [tldraw.com](https://www.tldraw.com) (Menu → File → Open) or with the tldraw VS Code extension.
+
 ```
               ┌────────────┐   ┌───────────┐   ┌─────────────┐
 raw CSV  ───► │ Ingestion  │──►│  SQLite   │◄──│  Flask API  │◄── clients

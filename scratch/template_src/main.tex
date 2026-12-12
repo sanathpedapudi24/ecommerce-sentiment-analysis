@@ -1,0 +1,88 @@
+ \documentclass[12pt]{report}
+% \documentclass[12pt,twoside]{report} use this to print on both sides
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage[utf8]{inputenc}
+\usepackage{setspace}
+\usepackage{float}  % for the [H] float specifier
+\title{epics}
+\author{tp}
+\date{May 2022}
+
+% Use package below to change margins 
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=38mm,right=25mm]{geometry}
+% text color package
+\usepackage[dvipsnames]{xcolor}
+\usepackage{titlesec}
+% use to customize chapter headings of toc lof lot
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+\renewcommand{\cftlottitlefont}{\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftafterlottitle}{\hspace*{\fill}}
+\renewcommand{\cftloftitlefont}{\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftafterloftitle}{\hspace*{\fill}}
+
+\usepackage{sectsty}
+\titleformat{\chapter}[display]   
+{\normalfont\LARGE\bfseries\centering}{\chaptertitlename\ \thechapter }{10pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+\chapternumberfont{\Large} 
+\chaptertitlefont{\Large}
+\renewcommand{\contentsname}{Table of Contents}
+
+\pagenumbering{roman}
+\onehalfspacing
+% document begins here
+\begin{document}
+
+\input{Header/titlepage}
+\newpage
+% \setstretch{1.5}
+
+\input{Header/certificate}
+
+\newpage
+\input{Header/declaration}
+
+\newpage
+\input{Header/acknowledgement}
+
+\newpage
+
+\input{Header/intern_cert}
+
+\newpage
+
+\input{Header/company_profile}
+
+\newpage
+\input{Header/Abstract}
+
+\newpage
+\setlength{\cftbeforetoctitleskip}{-0.4em}
+\setcounter{tocdepth}{2}
+
+
+
+
+\tableofcontents
+\newpage
+\setlength{\cftbeforeloftitleskip}{-0.4em}
+\listoffigures
+\newpage
+
+\pagenumbering{arabic}
+
+
+
+\input{Chapters/cloudfoundations}
+
+\input{Chapters/Cloud Architecting}
+
+\input{Chapters/references}
+
+\end{document}

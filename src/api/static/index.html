@@ -10,7 +10,7 @@
     --accent: #2f5bea; --negative: #d32f2f; --neutral: #757575; --positive: #2e7d32;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not(.force-light) {
       --bg: #12151b; --card: #1b1f27; --text: #e7eaf0; --muted: #9aa3b2; --border: #2c323d;
       --accent: #7b9bff; --negative: #ef6b6b; --neutral: #a3a3a3; --positive: #5cbf63;
     }
@@ -83,6 +83,17 @@
   $("reviews").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analyze();
   });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get("theme") === "light") document.documentElement.classList.add("force-light");
+  const ex = urlParams.get("example");
+  if (ex) {
+    const chips = Array.from(document.querySelectorAll(".chip"));
+    const match = chips.find(c => c.textContent.toLowerCase().includes(ex.toLowerCase()));
+    if (match) {
+      setTimeout(() => match.click(), 100);
+    }
+  }
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);

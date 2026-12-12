@@ -1,0 +1,2 @@
+- Prefers the degree in academic documents to be listed as "Artificial Intelligence and Data Science" only, without a "Computer Science and Engineering" prefix. Confidence: 0.85
+- Prefers draw.io diagram images to be clean illustrations without embedded code or explanatory text. Confidence: 0.8

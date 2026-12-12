@@ -1,0 +1,173 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 36px 44px;
+    background: #f8f9fa;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; }
+  .subtitle { font-size: 14px; color: #64748b; margin-bottom: 26px; }
+  .pipeline {
+    display: flex; align-items: stretch; justify-content: space-between; gap: 6px;
+  }
+  .col {
+    flex: 1; border: 2px solid; border-radius: 4px; padding: 14px 14px 18px;
+    display: flex; flex-direction: column;
+  }
+  .col-header { text-align: center; font-weight: 700; font-size: 15px; color: #0f172a; }
+  .col-sub { text-align: center; font-size: 13px; color: #475569; margin-bottom: 14px; }
+  .boxes { display: flex; flex-direction: column; align-items: stretch; flex: 1; justify-content: space-between; }
+  .box {
+    border: 1.8px solid; border-radius: 3px; padding: 14px 12px;
+    text-align: center; min-height: 92px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .box-title { font-weight: 700; font-size: 13.5px; color: #0f172a; margin-bottom: 3px; }
+  .line { font-size: 12px; color: #334155; line-height: 1.38; }
+  .arrow-down { text-align: center; color: #94a3b8; font-size: 16px; line-height: 1.1; margin: 4px 0; }
+  .flow-conn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 2px; min-width: 68px;
+  }
+  .flow-label { font-size: 11.5px; color: #475569; font-weight: 500; margin-bottom: 2px; text-align: center; }
+  .flow-arrow { font-size: 15px; color: #94a3b8; letter-spacing: -2px; }
+  .footer {
+    margin-top: 24px; border: 1.8px dashed #94a3b8; background: #f1f5f9;
+    border-radius: 4px; padding: 14px 20px; text-align: center;
+  }
+  .footer-title { font-weight: 700; font-size: 13.5px; color: #1e293b; margin-bottom: 4px; }
+  .footer-text { font-size: 12.5px; color: #475569; }
+  .stack { margin-top: 14px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+  <h1>Relational Database Schema & Reporting Views</h1>
+  <div class="subtitle">ANSI-compliant SQLite persistence layer decoupling raw reviews, model registry, and audit predictions</div>
+  <div class="pipeline">
+            <div class="col" style="border-color:#ae3ec9; background:#fdf6ff;">
+                <div class="col-header">1 · Core Tables</div>
+                <div class="col-sub">normalized entities</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">TABLE: reviews</div>
+                    <div class='line'>PK id · clothing_id · age</div><div class='line'>review_text · rating (1–5)</div><div class='line'>true_label · dept · class_name</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">TABLE: model_runs</div>
+                    <div class='line'>PK model_version (v1.1.0)</div><div class='line'>algorithm · parameters_json</div><div class='line'>metrics_json · is_active</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">TABLE: predictions</div>
+                    <div class='line'>PK id · FK review_id</div><div class='line'>FK model_version · label</div><div class='line'>probs (neg/neu/pos) · source</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">foreign keys</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#339af0; background:#f4faff;">
+                <div class="col-header">2 · Summary Views</div>
+                <div class="col-sub">vw_* KPI aggregations</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">vw_sentiment_summary</div>
+                    <div class='line'>total reviews & label counts</div><div class='line'>overall positive/negative %</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">vw_sentiment_by_department</div>
+                    <div class='line'>department & class breakdown</div><div class='line'>avg rating · % negative</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">vw_department_kpis</div>
+                    <div class='line'>recommendation rate %</div><div class='line'>department health metrics</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">SQL views</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#12b886; background:#f2fbf8;">
+                <div class="col-header">3 · Audit & Telemetry Views</div>
+                <div class="col-sub">quality & drift tracking</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">vw_rating_vs_predicted</div>
+                    <div class='line'>1–5 star rating cross-tab</div><div class='line'>vs predicted sentiment label</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">vw_low_confidence_reviews</div>
+                    <div class='line'>confidence < 0.60 filter</div><div class='line'>human review triage queue</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">vw_model_run_history & API</div>
+                    <div class='line'>F1 history across versions</div><div class='line'>daily API traffic & latency</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">BI exports</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#f76707; background:#fff8f3;">
+                <div class="col-header">4 · Analytics Outputs</div>
+                <div class="col-sub">zero-driver BI & live web</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#f76707; background:#ffe8cc;">
+                    <div class="box-title">CSV Exports (7 files)</div>
+                    <div class='line'>reports/exports/*.csv</div><div class='line'>deterministic make export</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#f76707; background:#ffe8cc;">
+                    <div class="box-title">Power BI Desktop</div>
+                    <div class='line'>4-page .pbix executive suite</div><div class='line'>DAX measures + custom theme</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#f76707; background:#ffe8cc;">
+                    <div class="box-title">Live Web Dashboard</div>
+                    <div class='line'>GET /dashboard/data</div><div class='line'>reads SQL views in real time</div>
+                </div>
+                
+            </div>
+            </div>
+            
+        </div>
+  <div class="footer">
+    <div class="footer-title">Database Integrity & Automation</div>
+    <div class="footer-text">Idempotent ingestion  ·  CHECK constraints on ratings (1–5) & labels  ·  Indexed on review_id, model_version, sentiment  ·  make export refreshes Power BI</div>
+  </div>
+  <div class="stack">Implemented in src/db/schema.sql · src/db/repository.py · data/sentiment.db · reports/exports/*.csv</div>
+</body>
+</html>

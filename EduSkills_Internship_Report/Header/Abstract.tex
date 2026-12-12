@@ -1,0 +1,11 @@
+\begin{center}
+\section*{Abstract}
+\vspace{5mm}
+\end{center}
+
+Customer reviews are a primary source of product feedback in e-commerce, but their volume makes manual analysis impractical, and negative reviews form a small minority that is easily overlooked. This report presents an end-to-end system that classifies review text as negative, neutral, or positive and makes the results available for operational use. The system was developed on the public Women's E-Commerce Clothing Reviews dataset, which was reduced from 23,486 to 22,640 reviews after cleaning and shows a strong class imbalance (77.06\% positive, 12.47\% neutral, 10.47\% negative). Text was processed with a custom transformer that performs contraction expansion, negation-preserving stop-word removal, and lemmatization. Multinomial Naive Bayes, Logistic Regression, Random Forest, and HistGradientBoosting were compared over Bag-of-Words and TF-IDF features using stratified 5-fold cross-validation, with macro-F1 as the selection criterion. The selected model, a tuned Multinomial Naive Bayes classifier over unigram and bigram counts, achieved a macro-F1 of 0.6602 and an accuracy of 82.89\% on the held-out test set, with a recall of 60.39\% on the negative class. The model is deployed through a Flask REST API with a median latency of approximately 24 ms, and every prediction is stored in a SQLite database whose seven reporting views supply both a web dashboard and a Power BI report. The results show that a simple probabilistic model, combined with careful preprocessing and evaluation, provides a reliable and interpretable basis for review sentiment monitoring.
+
+\vspace{0.8cm}
+\begin{doublespace}
+\textbf{\textit{Keywords:}} Sentiment Analysis, Natural Language Processing, Multinomial Naive Bayes, Class Imbalance, Flask REST API, SQLite, Power BI.
+\end{doublespace}

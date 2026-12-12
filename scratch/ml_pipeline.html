@@ -1,0 +1,203 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 36px 44px;
+    background: #f8f9fa;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; }
+  .subtitle { font-size: 14px; color: #64748b; margin-bottom: 26px; }
+  .pipeline {
+    display: flex; align-items: stretch; justify-content: space-between; gap: 6px;
+  }
+  .col {
+    flex: 1; border: 2px solid; border-radius: 4px; padding: 14px 14px 18px;
+    display: flex; flex-direction: column;
+  }
+  .col-header { text-align: center; font-weight: 700; font-size: 15px; color: #0f172a; }
+  .col-sub { text-align: center; font-size: 13px; color: #475569; margin-bottom: 14px; }
+  .boxes { display: flex; flex-direction: column; align-items: stretch; flex: 1; justify-content: space-between; }
+  .box {
+    border: 1.8px solid; border-radius: 3px; padding: 14px 12px;
+    text-align: center; min-height: 92px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .box-title { font-weight: 700; font-size: 13.5px; color: #0f172a; margin-bottom: 3px; }
+  .line { font-size: 12px; color: #334155; line-height: 1.38; }
+  .arrow-down { text-align: center; color: #94a3b8; font-size: 16px; line-height: 1.1; margin: 4px 0; }
+  .flow-conn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 2px; min-width: 68px;
+  }
+  .flow-label { font-size: 11.5px; color: #475569; font-weight: 500; margin-bottom: 2px; text-align: center; }
+  .flow-arrow { font-size: 15px; color: #94a3b8; letter-spacing: -2px; }
+  .footer {
+    margin-top: 24px; border: 1.8px dashed #94a3b8; background: #f1f5f9;
+    border-radius: 4px; padding: 14px 20px; text-align: center;
+  }
+  .footer-title { font-weight: 700; font-size: 13.5px; color: #1e293b; margin-bottom: 4px; }
+  .footer-text { font-size: 12.5px; color: #475569; }
+  .stack { margin-top: 14px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+  <h1>NLP & Machine Learning Training Pipeline</h1>
+  <div class="subtitle">Deterministic training, negation-preserving preprocessing, stratified 5-fold CV, and model selection</div>
+  <div class="pipeline">
+            <div class="col" style="border-color:#ae3ec9; background:#fdf6ff;">
+                <div class="col-header">1 · Data & Split</div>
+                <div class="col-sub">22,640 clean reviews</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">Ingestion & Cleaning</div>
+                    <div class='line'>23,486 raw -> 22,640 valid</div><div class='line'>drop 845 empty + 1 duplicate</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">Label Derivation</div>
+                    <div class='line'>1–2★ Negative (10.47%)</div><div class='line'>3★ Neutral (12.47%)</div><div class='line'>4–5★ Positive (77.06%)</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">Stratified 70/15/15 Split</div>
+                    <div class='line'>Train: 15,848 · Val: 3,396</div><div class='line'>Test: 3,396 (touched once)</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">cleaned</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#339af0; background:#f4faff;">
+                <div class="col-header">2 · Text Preprocessing</div>
+                <div class="col-sub">custom sklearn transformer</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">Normalize & Clean</div>
+                    <div class='line'>lowercase · strip URLs/HTML</div><div class='line'>expand contractions (didn't)</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">Negation Retention</div>
+                    <div class='line'>keep not, no, never, n't</div><div class='line'>prevents polarity inversion</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">WordNet Lemmatization</div>
+                    <div class='line'>NLTK punkt tokenization</div><div class='line'>base dictionary lemmas</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">tokens</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#4c6ef5; background:#f5f7ff;">
+                <div class="col-header">3 · Vectorization</div>
+                <div class="col-sub">sparse matrix features</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#4c6ef5; background:#dbe4ff;">
+                    <div class="box-title">Bag-of-Words (1–2 grams)</div>
+                    <div class='line'>CountVectorizer (min_df=3)</div><div class='line'>max 50,000 n-gram features</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#4c6ef5; background:#dbe4ff;">
+                    <div class="box-title">TF-IDF Vectorizer</div>
+                    <div class='line'>sublinear TF scaling</div><div class='line'>L2 norm regularization</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#4c6ef5; background:#dbe4ff;">
+                    <div class="box-title">TruncatedSVD (50)</div>
+                    <div class='line'>dense LSA projection</div><div class='line'>for HistGradientBoosting</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">features</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#12b886; background:#f2fbf8;">
+                <div class="col-header">4 · Tune & Select</div>
+                <div class="col-sub">stratified 5-fold CV</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">Candidate Models</div>
+                    <div class='line'>MultinomialNB · LogisticReg</div><div class='line'>RandomForest · HistGradBoost</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">Hyperparameter Search</div>
+                    <div class='line'>GridSearchCV / RandomSearch</div><div class='line'>balanced class weights</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">Validation Gate</div>
+                    <div class='line'>Tuned MNB (α=0.5, BoW)</div><div class='line'>Val Macro-F1: 0.6595</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">winner</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#f76707; background:#fff8f3;">
+                <div class="col-header">5 · Evaluate & Export</div>
+                <div class="col-sub">active v1.1.0 artifact</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#f76707; background:#ffe8cc;">
+                    <div class="box-title">Test Evaluation</div>
+                    <div class='line'>Macro-F1: 0.6602 · Acc: 82.89%</div><div class='line'>Neg Recall: 60.39%</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#f76707; background:#ffe8cc;">
+                    <div class="box-title">Fairness & Themes</div>
+                    <div class='line'>ETH-04 dept/age audit</div><div class='line'>K-Means (k=5) negative themes</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#f76707; background:#ffe8cc;">
+                    <div class="box-title">Single Pipeline Artifact</div>
+                    <div class='line'>models/v1.1.0/model.joblib</div><div class='line'>metadata.json + model_runs DB</div>
+                </div>
+                
+            </div>
+            </div>
+            
+        </div>
+  <div class="footer">
+    <div class="footer-title">Reproducibility & Acceptance Gates (Seed = 42)</div>
+    <div class="footer-text">Test Macro-F1 >= 0.65 (Passed: 0.6602)  ·  Beats Baseline (+0.0065)  ·  Minority Recall >= 0.30 (Passed: 60.39%)  ·  Artifact < 100 MB (2.77 MB)</div>
+  </div>
+  <div class="stack">Implemented in src/data/split.py · src/features/text.py · src/models/train.py · src/models/tune.py · src/models/evaluate.py</div>
+</body>
+</html>

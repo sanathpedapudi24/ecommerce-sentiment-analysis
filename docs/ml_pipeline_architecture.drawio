@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-24T12:00:00.000Z" agent="Antigravity" version="22.0.0" type="device">
+  <diagram id="ml-pipe" name="Machine Learning Pipeline">
+    <mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <mxCell id="p1" value="1. Data Loading &amp; Target Derivation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="Rating 1-2 → Negative&#xa;Rating 3 → Neutral&#xa;Rating 4-5 → Positive" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1976D2;" vertex="1" parent="1">
+          <mxGeometry x="75" y="150" width="190" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="p3" value="2. Stratified Partitioning&#xa;70% Train (15,848)&#xa;15% Val (3,396)&#xa;15% Test (3,396)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#388E3C;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="60" width="220" height="60" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="p4" value="3. Text Preprocessing (Custom Transformer)&#xa;• Lowercase &amp; Unicode normalization&#xa;• Contraction expansion (didn't → did not)&#xa;• Negation retention (not, no, never)&#xa;• NLTK Tokenization &amp; WordNet Lemmatizer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#F57C00;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="620" y="50" width="280" height="85" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="p5" value="4. Feature Extraction Comparison&#xa;• CountVectorizer (Bag-of-Words, 1-2 grams)&#xa;• TfidfVectorizer (Sublinear TF, min_df=2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE7F6;strokeColor=#7B1FA2;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="620" y="190" width="280" height="70" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="p6" value="5. Model Training &amp; Stratified K-Fold CV&#xa;• Multinomial Naive Bayes (Laplace smoothing)&#xa;• Logistic Regression (L2 penalty, liblinear)&#xa;• Random Forest (100-150 trees, balanced weights)&#xa;• HistGradientBoostingClassifier (via SVD)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4EC;strokeColor=#C2185B;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="620" y="310" width="280" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="p7" value="6. Evaluation &amp; Selection Gate&#xa;Gate 1: Val Macro-F1 &gt;= 0.65 (Passed: 0.6595)&#xa;Gate 2: Minority Recall &gt;= 0.30 (Passed: 0.6039)&#xa;Gate 3: Beats Baseline (+0.0065 Macro-F1)&#xa;Selection: Tuned MultinomialNB Winner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2F1;strokeColor=#00796B;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="270" y="310" width="290" height="90" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="p8" value="7. Final Test Set Evaluation &amp; Serialization&#xa;• Test Macro-F1: 0.6602, Test Accuracy: 0.8289&#xa;• Export Pipeline to models/v1.1.0/model.joblib (2.77MB)&#xa;• Register metadata &amp; metrics in SQLite model_runs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF9C4;strokeColor=#FBC02D;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="270" y="440" width="310" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e_p1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="p1" target="p3" />
+        <mxCell id="e_p2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=1;dashed=1;" edge="1" parent="1" source="p1" target="p2" />
+        <mxCell id="e_p3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="p3" target="p4" />
+        <mxCell id="e_p4" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="p4" target="p5" />
+        <mxCell id="e_p5" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="p5" target="p6" />
+        <mxCell id="e_p6" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="p6" target="p7" />
+        <mxCell id="e_p7" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="p7" target="p8" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

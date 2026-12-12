@@ -1,0 +1,173 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 36px 44px;
+    background: #f8f9fa;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; }
+  .subtitle { font-size: 14px; color: #64748b; margin-bottom: 26px; }
+  .pipeline {
+    display: flex; align-items: stretch; justify-content: space-between; gap: 6px;
+  }
+  .col {
+    flex: 1; border: 2px solid; border-radius: 4px; padding: 14px 14px 18px;
+    display: flex; flex-direction: column;
+  }
+  .col-header { text-align: center; font-weight: 700; font-size: 15px; color: #0f172a; }
+  .col-sub { text-align: center; font-size: 13px; color: #475569; margin-bottom: 14px; }
+  .boxes { display: flex; flex-direction: column; align-items: stretch; flex: 1; justify-content: space-between; }
+  .box {
+    border: 1.8px solid; border-radius: 3px; padding: 14px 12px;
+    text-align: center; min-height: 92px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .box-title { font-weight: 700; font-size: 13.5px; color: #0f172a; margin-bottom: 3px; }
+  .line { font-size: 12px; color: #334155; line-height: 1.38; }
+  .arrow-down { text-align: center; color: #94a3b8; font-size: 16px; line-height: 1.1; margin: 4px 0; }
+  .flow-conn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 2px; min-width: 68px;
+  }
+  .flow-label { font-size: 11.5px; color: #475569; font-weight: 500; margin-bottom: 2px; text-align: center; }
+  .flow-arrow { font-size: 15px; color: #94a3b8; letter-spacing: -2px; }
+  .footer {
+    margin-top: 24px; border: 1.8px dashed #94a3b8; background: #f1f5f9;
+    border-radius: 4px; padding: 14px 20px; text-align: center;
+  }
+  .footer-title { font-weight: 700; font-size: 13.5px; color: #1e293b; margin-bottom: 4px; }
+  .footer-text { font-size: 12.5px; color: #475569; }
+  .stack { margin-top: 14px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+  <h1>Flask REST API & Serving Architecture</h1>
+  <div class="subtitle">Low-latency production inference service with privacy-preserving logging and validation contracts</div>
+  <div class="pipeline">
+            <div class="col" style="border-color:#ae3ec9; background:#fdf6ff;">
+                <div class="col-header">1 · Clients & UI</div>
+                <div class="col-sub">consumers on port 5000</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">Single-Page Web UI (/)</div>
+                    <div class='line'>live review analyzer</div><div class='line'>real test-set demo chips</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">Web Dashboard (/dashboard)</div>
+                    <div class='line'>4 interactive analytics pages</div><div class='line'>department filter & search</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#ae3ec9; background:#f3d9fa;">
+                    <div class="box-title">REST API Clients</div>
+                    <div class='line'>curl / Python / services</div><div class='line'>JSON over HTTP/WSGI</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">HTTP JSON</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#339af0; background:#f4faff;">
+                <div class="col-header">2 · Middleware & Validation</div>
+                <div class="col-sub">schemas.py & hooks</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">Request Profiler</div>
+                    <div class='line'>before/after request timing</div><div class='line'>injects X-Model-Version header</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">ETH-02 Privacy Logger</div>
+                    <div class='line'>logs method, path, status, ms</div><div class='line'>NEVER logs review text</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#339af0; background:#d0ebff;">
+                    <div class="box-title">Payload Validation</div>
+                    <div class='line'>1 MB cap (HTTP 413)</div><div class='line'>non-empty · batch ≤ 100 (422)</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">validated</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#4c6ef5; background:#f5f7ff;">
+                <div class="col-header">3 · Endpoints & Model</div>
+                <div class="col-sub">ModelService singleton</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#4c6ef5; background:#dbe4ff;">
+                    <div class="box-title">POST /predict & /batch</div>
+                    <div class='line'>single & vectorized scoring</div><div class='line'>returns label + 3 probs</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#4c6ef5; background:#dbe4ff;">
+                    <div class="box-title">GET /health & /model/info</div>
+                    <div class='line'>DB connectivity check</div><div class='line'>active v1.1.0 metrics</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#4c6ef5; background:#dbe4ff;">
+                    <div class="box-title">In-Memory Pipeline</div>
+                    <div class='line'>loaded once at startup</div><div class='line'>predict_proba() in ~24 ms</div>
+                </div>
+                
+            </div>
+            </div>
+            
+                <div class="flow-conn">
+                    <div class="flow-label">in-memory</div>
+                    <div class="flow-arrow">──▶</div>
+                </div>
+            
+        
+            <div class="col" style="border-color:#12b886; background:#f2fbf8;">
+                <div class="col-header">4 · Persistence</div>
+                <div class="col-sub">audit & live stats</div>
+                <div class="boxes">
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">Prediction Audit Log</div>
+                    <div class='line'>persists every inference</div><div class='line'>tagged source='api'</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">GET /reviews & /stats</div>
+                    <div class='line'>paginated DB inspection</div><div class='line'>live SQL view summaries</div>
+                </div>
+                <div class='arrow-down'>↓</div>
+            
+                <div class="box" style="border-color:#12b886; background:#c3fae8;">
+                    <div class="box-title">Gunicorn WSGI Ready</div>
+                    <div class='line'>get_wsgi_app() factory</div><div class='line'>fail-fast startup checks</div>
+                </div>
+                
+            </div>
+            </div>
+            
+        </div>
+  <div class="footer">
+    <div class="footer-title">Operational SLAs & Ethical Safeguards (API.md & ETHICS.md)</div>
+    <div class="footer-text">p50 Latency: ~24 ms · p95 Latency: ~134 ms (< 200 ms gate)  ·  ETH-02: Zero review text or PII in server logs  ·  73%+ pytest coverage</div>
+  </div>
+  <div class="stack">Implemented in src/api/app.py · src/api/schemas.py · src/models/predict.py · src/api/static/</div>
+</body>
+</html>

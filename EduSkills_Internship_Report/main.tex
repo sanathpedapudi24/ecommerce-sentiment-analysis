@@ -1,0 +1,110 @@
+\documentclass[12pt]{report}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage[utf8]{inputenc}
+\usepackage{setspace}
+\usepackage{float}  % for the [H] float specifier
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}  % better justification and character protrusion
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage[section]{placeins}  % \FloatBarrier at every section: floats stay in their section
+\usepackage{flafter}            % a figure never appears before the text that cites it
+\captionsetup{font=small,labelfont=bf}
+
+\title{Customer Sentiment Analysis \& Reporting for E-Commerce}
+\author{Ponnada Charan Sai}
+\date{December 2026}
+
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=38mm,right=25mm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{titlesec}
+% customize chapter headings of toc lof lot
+\usepackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+\renewcommand{\cftlottitlefont}{\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftafterlottitle}{\hspace*{\fill}}
+\renewcommand{\cftloftitlefont}{\hspace*{\fill}\Large\bfseries}
+\renewcommand{\cftafterloftitle}{\hspace*{\fill}}
+
+\usepackage{sectsty}
+\titleformat{\chapter}[display]
+{\normalfont\LARGE\bfseries\centering}{\chaptertitlename\ \thechapter }{10pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+\chapternumberfont{\Large}
+\chaptertitlefont{\Large}
+\renewcommand{\contentsname}{Table of Contents}
+
+% let large figures share a page with text instead of getting a float page of their own
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+
+\pagenumbering{roman}
+\onehalfspacing
+\sloppy
+\emergencystretch=3em
+% document begins here
+\begin{document}
+
+\input{Header/titlepage}
+\newpage
+
+\input{Header/certificate}
+\newpage
+
+\input{Header/declaration}
+\newpage
+
+\input{Header/acknowledgement}
+\newpage
+
+\input{Header/intern_cert}
+\newpage
+
+\input{Header/company_profile}
+\newpage
+
+\input{Header/Abstract}
+\newpage
+
+\setlength{\cftbeforetoctitleskip}{-0.4em}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+
+\setlength{\cftbeforeloftitleskip}{-0.4em}
+\listoffigures
+\newpage
+
+\setlength{\cftbeforelottitleskip}{-0.4em}
+\listoftables
+\newpage
+
+\input{Header/symbol}
+\newpage
+
+\pagenumbering{arabic}
+
+\input{Chapters/chapter1}
+
+\input{Chapters/chapter2}
+
+\input{Chapters/chapter3}
+
+\input{Chapters/chapter4}
+
+\input{Chapters/references}
+
+\input{Chapters/appendix}
+
+\end{document}

@@ -1,0 +1,68 @@
+\contentsline {chapter}{\numberline {1}Introduction and Organizational Background}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduction}{1}{section.1.1}%
+\contentsline {subsection}{\numberline {1.1.1}Overview of the Organization (Aynstyn Technologies)}{1}{subsection.1.1.1}%
+\contentsline {subsection}{\numberline {1.1.2}Purpose of the Internship}{2}{subsection.1.1.2}%
+\contentsline {subsection}{\numberline {1.1.3}Scope of the Internship}{2}{subsection.1.1.3}%
+\contentsline {subsection}{\numberline {1.1.4}Objectives of the Internship}{3}{subsection.1.1.4}%
+\contentsline {section}{\numberline {1.2}About Aynstyn Technologies}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Internship Overview}{3}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Learning Areas and Their Application}{4}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}Area-wise Learning}{4}{subsection.1.2.3}%
+\contentsline {paragraph}{1. Python for data science and NumPy.}{4}{section*.5}%
+\contentsline {paragraph}{2. Pandas and data visualization.}{5}{section*.6}%
+\contentsline {paragraph}{3. Scikit-learn, supervised learning, and feature engineering.}{5}{section*.7}%
+\contentsline {paragraph}{4. Model evaluation, selection, and clustering.}{5}{section*.8}%
+\contentsline {paragraph}{5. Text handling, NLP, and Naive Bayes.}{5}{section*.9}%
+\contentsline {paragraph}{6. SQL and Python--SQL integration.}{5}{section*.10}%
+\contentsline {paragraph}{7. Flask deployment, Power BI, and advanced scikit-learn.}{6}{section*.11}%
+\contentsline {paragraph}{8. ML pipelines, best practices, and MLOps.}{6}{section*.12}%
+\contentsline {subsection}{\numberline {1.2.4}Mentorship and Certification}{6}{subsection.1.2.4}%
+\contentsline {section}{\numberline {1.3}Organization of the Report}{6}{section.1.3}%
+\contentsline {chapter}{\numberline {2}Methodologies and Literature Review}{7}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Goals and Approach}{7}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Literature Review}{7}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Sentiment Analysis in E-Commerce}{8}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Learning under Class Imbalance}{8}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Serving and Operationalization}{9}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Text Representation Techniques}{9}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Bag-of-Words (BoW)}{9}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Term Frequency--Inverse Document Frequency (TF-IDF)}{10}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}Candidate Classification Algorithms}{10}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Multinomial Naive Bayes (MNB)}{10}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Regularized Logistic Regression}{11}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Tree Ensembles: Random Forest and HistGradientBoosting}{11}{subsection.2.4.3}%
+\contentsline {section}{\numberline {2.5}Data Collection and Preparation}{11}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Dataset and Cleaning}{11}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Label Derivation and Class Balance}{12}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Exploratory Data Analysis}{12}{subsection.2.5.3}%
+\contentsline {section}{\numberline {2.6}System Architecture}{13}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Algorithms and Methods}{14}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Negation-Preserving Text Preprocessing}{14}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Splitting, Tuning, and Model Selection}{15}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {2.7.3}Relational Database Schema and Analytical Views}{15}{subsection.2.7.3}%
+\contentsline {subsection}{\numberline {2.7.4}Flask REST API Architecture}{16}{subsection.2.7.4}%
+\contentsline {chapter}{\numberline {3}Key Findings and Applications}{17}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Model Benchmarking and Evaluation}{17}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Final Test Set Breakdown}{17}{subsection.3.1.1}%
+\contentsline {section}{\numberline {3.2}Acceptance Gates and Fairness Audit}{18}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Subgroup Fairness Evaluation}{19}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Complaint Themes from Clustering}{19}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Live Demo Walkthrough}{19}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Executive Business Intelligence Dashboard}{20}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Key Findings}{21}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Engineering Insights}{21}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Advantages}{22}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Limitations}{22}{subsection.3.5.3}%
+\contentsline {section}{\numberline {3.6}Applications and Impact}{23}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Takeaways and Skills Acquired}{23}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Future Enhancements}{23}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Transformer-Based Models}{23}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Aspect-Based Sentiment Analysis}{24}{subsection.3.8.2}%
+\contentsline {subsection}{\numberline {3.8.3}Drift Monitoring and Continuous Retraining}{24}{subsection.3.8.3}%
+\contentsline {subsection}{\numberline {3.8.4}Cloud Deployment and Scaling}{24}{subsection.3.8.4}%
+\contentsline {chapter}{\numberline {4}Conclusion}{25}{chapter.4}%
+\vspace {1em}\setlength {\cftsecindent }{0pt}
+\contentsline {section}{REFERENCES}{26}{section*.28}%
+\contentsline {section}{APPENDICES}{27}{section*.29}%
+\setlength {\cftsecindent }{1.5em}
+\contentsline {section}{Appendix A: REPORT PLAGIARISM}{27}{section*.29}%

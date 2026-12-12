@@ -1,0 +1,186 @@
+\chapter{Key Findings and Applications}\label{ch:results}
+
+\section{Model Benchmarking and Evaluation}
+All candidates were scored on the identical stratified validation partition ($N = 3{,}396$). Table~\ref{tab:model_comparison} records the full comparison; the tuned Multinomial Naive Bayes over Bag-of-Words features won on the selection metric and went forward to the frozen test set.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{Model} & \textbf{Configuration / Features} & \textbf{Val Acc} & \textbf{Val Macro-F1} & \textbf{Weighted-F1} \\
+\midrule
+Untuned MNB (BoW) & Baseline ($\alpha = 1.0$) & 0.8363 & 0.6513 & 0.8344 \\
+Untuned MNB (TF-IDF) & Baseline ($\alpha = 1.0$) & 0.7721 & 0.2994 & 0.6744 \\
+Standard Logistic Reg & TF-IDF, $C=1$, balanced weights & 0.8171 & 0.6424 & 0.8261 \\
+Standard Random Forest & TF-IDF, $n=100$, balanced weights & 0.8283 & 0.5911 & 0.8061 \\
+\textbf{Tuned MultinomialNB} & \textbf{BoW (1--2 grams), $\alpha=0.5$, fit\_prior=True} & \textbf{0.8313} & \textbf{0.6595} & \textbf{0.8356} \\
+Tuned Logistic Reg & TF-IDF, $C=2.48$, lbfgs & 0.8242 & 0.6437 & 0.8292 \\
+Tuned Random Forest & TF-IDF, $n=150$, max\_depth=30 & 0.8009 & 0.6020 & 0.8015 \\
+Tuned HistGradientBoosting & TF-IDF $\rightarrow$ SVD (50), lr=0.1 & 0.8071 & 0.5345 & 0.7764 \\
+\bottomrule
+\end{tabular}%
+}
+\caption[Candidate Model Comparison on the Validation Set]{Candidate Model Comparison on the Validation Set}
+\label{tab:model_comparison}
+\end{table}
+
+Two rows of that table stand out. The collapse of Naive Bayes on TF-IDF (0.2994 macro-F1) shows that representation and classifier interact: TF-IDF's down-weighting of common tokens starves the count-based probabilistic model that Bag-of-Words feeds so well. The tree ensembles also scored below Naive Bayes, in line with the literature's warning that axis-aligned trees struggle with tens of thousands of sparse dimensions, and they cost far more to train than a model that fits in seconds.
+
+\subsection{Final Test Set Breakdown}
+Scored once on the held-out test set, the active model (v1.1.0) achieved \textbf{accuracy 0.8289}, \textbf{macro-F1 0.6602}, and \textbf{weighted-F1 0.8346}. Table~\ref{tab:per_class} gives the per-class breakdown and Figure~\ref{fig:conf_matrix} the normalized confusion matrix.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\
+\midrule
+\textbf{Negative} & 0.5764 & 0.6039 & 0.5898 & 356 \\
+\textbf{Neutral} & 0.4300 & 0.5012 & 0.4629 & 423 \\
+\textbf{Positive} & 0.9439 & 0.9125 & 0.9279 & 2,617 \\
+\bottomrule
+\end{tabular}
+\caption{Final Model Test Performance Breakdown}
+\label{tab:per_class}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{Chapters/confusion_matrix.png}
+\caption{Normalized Confusion Matrix of Active Model v1.1.0 on the Test Set}
+\label{fig:conf_matrix}
+\end{figure}
+
+The confusion matrix shows where the model goes wrong. Positive reviews are recognized almost perfectly (91.25\% recall). Negative mistakes flow mostly to neutral (30.06\%) rather than to positive (9.55\%)---the model blurs adjacent classes but rarely inverts polarity outright. Neutral remains the hardest class, as the literature predicts, because three-star reviews genuinely mix praise and complaint.
+
+\section{Acceptance Gates and Fairness Audit}
+All three acceptance gates passed on the frozen test set:
+\begin{itemize}
+    \item \textbf{Test macro-F1 $\ge$ 0.65:} \textbf{PASSED} (0.6602, against 0.6537 for the untuned baseline).
+    \item \textbf{Beats baseline:} \textbf{PASSED} (+0.0065 macro-F1 over the untuned baseline).
+    \item \textbf{Minority negative recall $\ge$ 0.30:} \textbf{PASSED} (0.6039, against 0.5337 for the baseline).
+\end{itemize}
+
+\subsection{Subgroup Fairness Evaluation}
+Performance was also sliced by department and by reviewer age band, flagging any subgroup whose macro-F1 deviates by more than ten points from the overall 0.6602. As Table~\ref{tab:fairness} shows, no subgroup crossed that threshold; the largest gap (Bottoms, $-0.0594$) stays comfortably inside it.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Subgroup} & \textbf{Count} & \textbf{Macro-F1} & \textbf{Diff from Overall} \\
+\midrule
+Department: Bottoms & 541 & 0.6009 & $-0.0594$ \\
+Department: Dresses & 936 & 0.6795 & $+0.0193$ \\
+Department: Intimate & 254 & 0.6896 & $+0.0294$ \\
+Department: Jackets & 125 & 0.6027 & $-0.0575$ \\
+Department: Tops & 1,520 & 0.6639 & $+0.0037$ \\
+\midrule
+Age Band: $<$30 & 454 & 0.6737 & $+0.0135$ \\
+Age Band: 30--45 & 1,673 & 0.6733 & $+0.0131$ \\
+Age Band: $>$45 & 1,269 & 0.6356 & $-0.0246$ \\
+\bottomrule
+\end{tabular}
+\caption[Subgroup Fairness Audit across Departments and Age Bands]{Subgroup Fairness Audit across Departments and Age Bands}
+\label{tab:fairness}
+\end{table}
+
+\subsection{Complaint Themes from Clustering}
+As a complementary, unsupervised view, K-Means over TF-IDF vectors of the negative reviews (best silhouette score 0.0110 at $k=5$) surfaces recurring complaint themes: itchy sweaters, boxy shirts, dress fit, sizing inconsistency (\textit{``runs small / runs large''}), and cheap-feeling fabric. Silhouette scores this low are normal for short text, so the themes are best used as pointers for analysts, not as firm segments. They do match the top discriminative terms the classifier learned.
+
+\section{Live Demo Walkthrough}
+The running application was tested end to end with real reviews from the held-out test set, using the web interface at \texttt{http://localhost:5000}. Figure~\ref{fig:demo}(a) shows one batch request with three reviews: a five-star review classified positive at 100.0\% confidence (rounded), a mixed three-star review read as neutral at 93.8\%, and a one-star sizing complaint classified negative at 99.6\%. Figure~\ref{fig:demo}(b) shows a failure: a three-star review that opens and closes with praise (\textit{``Love the style! \dots\ I love the style.''}) is predicted positive at about 88\%. The mild complaint in the middle is simply outweighed. This is the neutral-class weakness in a live prediction, and Section~\ref{sec:limits} lists it as a limitation.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{demo/demo_batch.png}\\[2pt]
+{\small (a) Batch prediction for three reviews}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{demo/demo_tricky_neutral.png}\\[2pt]
+{\small (b) Mixed three-star review predicted positive}
+\end{minipage}
+\caption{Live Demo of the Review Sentiment Analyzer}
+\label{fig:demo}
+\end{figure}
+
+The API was also checked directly with \texttt{curl}: \texttt{/health}, \texttt{/model/info}, a successful \texttt{/predict}, and the HTTP 422 response returned for whitespace-only input all behaved as specified.
+
+\section{Executive Business Intelligence Dashboard}
+The four-page web dashboard reads live from the same SQL views that feed Power BI, so its numbers always match the database. The pages are the executive overview, the category drill-down (average rating versus \% negative by product class), text insights (top terms, a rating-versus-predicted heatmap and low-confidence triage), and model monitoring (API traffic and the model registry). Figure~\ref{fig:dash_overview} shows the executive overview: 22,640 reviews with their sentiment share and a breakdown by department.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{demo/dashboard_overview.png}
+\caption{Dashboard Page 1: Executive Overview}
+\label{fig:dash_overview}
+\end{figure}
+
+\section{Key Findings}
+\subsection{Engineering Insights}
+Four findings changed how the work was approached as the project went on.
+
+\begin{enumerate}
+    \item \textbf{Negation handling moved the model.} Keeping negation words and expanding contractions raised test macro-F1 from 0.6556 to 0.6602 without any change to the classifier.
+    \item \textbf{The simplest model won.} The tuned Multinomial Naive Bayes pipeline beat Logistic Regression, Random Forest, and HistGradientBoosting on validation, while being an order of magnitude smaller and faster to train. Simple baselines are hard to beat when the features are sparse counts.
+    \item \textbf{The neutral class is a data problem as much as a modeling problem.} Mixed-sentiment reviews and ambiguous three-star ratings limit what any bag-of-words model can express, The practical answer is to use confidence: the least certain predictions go to a human triage queue, which the Text Insights dashboard page already lists.
+    \item \textbf{Engineering discipline is part of the deliverable.} Versioning, tests, and documentation were built alongside the model, which is why the whole system reruns identically from a fresh clone.
+\end{enumerate}
+
+\subsection{Advantages}
+\begin{itemize}
+    \item \textbf{Light and fast:} the production model is a 2.77 MB artifact that trains in seconds on a CPU and serves single predictions at a median latency of about 24 ms, so it needs no GPU or specialised hardware.
+    \item \textbf{Explainable:} Multinomial Naive Bayes assigns each term a per-class weight, so the reasons behind a prediction can be shown as words, and the \texttt{term\_stats} table makes those words available to the dashboards.
+    \item \textbf{Reproducible and auditable:} a fixed seed, a recorded data hash, a versioned artifact, and a stored row for every prediction mean any result in this report can be traced back and rerun.
+    \item \textbf{One source of truth for reporting:} the web dashboard and the Power BI report both read the same seven SQL views, so their numbers always agree with each other and with the database.
+    \item \textbf{Privacy by design:} request logs record method, path, status, and duration only; customer review text never reaches a log file.
+\end{itemize}
+
+\subsection{Limitations}\label{sec:limits}
+\begin{itemize}
+    \item \textbf{Weak neutral class:} the neutral class reaches an F1-score of only 0.4629, because three-star reviews mix praise and complaint in ways a bag-of-words model cannot separate (Figure~\ref{fig:demo}(b)).
+    \item \textbf{Word order is mostly lost:} unigram and bigram counts capture short phrases but not longer context, so a review that opens and closes with praise can hide a real complaint in the middle.
+    \item \textbf{Proxy labels:} sentiment labels are derived from star ratings, and a rating does not always match the tone of the text written under it.
+    \item \textbf{Single domain:} the model was trained only on English reviews of women's clothing; how well it transfers to other product categories or languages is untested.
+    \item \textbf{Single-node storage:} SQLite suits a single-server deployment but not many concurrent writers; the ANSI SQL schema keeps a move to PostgreSQL simple when that is needed.
+\end{itemize}
+
+\section{Applications and Impact}
+The same platform can be applied wherever opinion text must be converted into operational signal:
+\begin{itemize}
+    \item \textbf{Real-time catalog quality monitoring:} negative sentiment or sizing complaints detected upstream can trigger product page reviews and quality assurance follow-up.
+    \item \textbf{Prioritized customer support escalation:} reviews with high confidence and negative sentiment can be routed directly to support agents for retention outreach.
+    \item \textbf{Merchandising and inventory planning:} department-level sentiment KPIs can inform replenishment and assortment decisions.
+\end{itemize}
+
+
+\section{Takeaways and Skills Acquired}
+The internship and its project built skills on two fronts.
+\begin{itemize}
+    \item \textbf{Technical skills:} building NLP preprocessing pipelines with scikit-learn and NLTK; choosing metrics for imbalanced classification and resisting accuracy alone; tuning models with stratified cross-validation; designing a relational schema with constraints and reporting views; building and validating a Flask REST API; telling a data story in Power BI; and writing automated tests and a continuous-integration workflow.
+    \item \textbf{Professional skills:} explaining and defending design decisions in mentor reviews; writing documentation that lets someone else rerun the work; planning a three-month project around clear milestones; and reporting a model's weaknesses openly instead of hiding them.
+\end{itemize}
+The main lesson was that the model is only one part of the deliverable. The data checks, the database, the API, the dashboards, and the tests are what turned a notebook result into a system that someone else could use and trust.
+
+\section{Future Enhancements}\label{sec:future}
+
+\subsection{Transformer-Based Models}
+Fine-tuning a compact pre-trained transformer, or training a classifier on sentence embeddings, would give the model access to word order and context. This is the most direct way to improve the neutral class and mixed-sentiment reviews, at the cost of a larger model and higher serving latency.
+
+\subsection{Aspect-Based Sentiment Analysis}
+Many reviews praise one aspect of a product and criticise another. Splitting each review into aspects such as fit, fabric, price, and delivery before classification would show the business what each unhappy customer was unhappy about.
+
+\subsection{Drift Monitoring and Continuous Retraining}
+Customer vocabulary and product ranges change over time. Tracking the confidence of live predictions and the share of unseen words in incoming reviews would show when the model starts to drift, and a scheduled retraining job could then produce a new version through the same acceptance gates.
+
+\subsection{Cloud Deployment and Scaling}
+The API already runs under Gunicorn and its schema is written in portable ANSI SQL. Packaging the service in a container, moving storage to a managed PostgreSQL database, and deploying behind a load balancer would let the system serve many users at once.

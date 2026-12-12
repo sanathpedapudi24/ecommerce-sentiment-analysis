@@ -1,0 +1,110 @@
+\chapter{Introduction and Organizational Background}\label{ch:intro}
+
+\section{Introduction}
+Online retail runs on feedback. Every order a customer places can come back as a star rating and a paragraph of text, and across a whole catalogue those paragraphs accumulate into something valuable: a running account of what buyers actually think about fit, fabric, sizing, and quality. For an e-commerce business, that account has direct operational value---it shapes which products get restocked, which get redesigned, and which customers get a retention call before they leave for good.
+
+The catch is volume. A single mid-sized store can receive thousands of reviews a month, and no merchandising team reads them all. Worse, the reviews that carry the most urgency are a minority. In the dataset used for this project, barely one review in ten is negative, so the unhappy customers are the easiest ones to overlook. Reading sentiment manually does not scale, and keyword counting is not enough either, because sentiment in text lives in constructions like \textit{``loved the style, but it ran two sizes small''}---a sentence whose polarity flips halfway through.
+
+This project, carried out during a three-month internship in Data Science and Machine Learning at \textbf{Aynstyn Technologies Private Limited}, addresses that problem end to end. The system classifies customer reviews into \textbf{negative}, \textbf{neutral}, and \textbf{positive} sentiment using natural language processing and classical machine learning, and it goes past the trained model. Around the model it builds what a deployment needs: a cleaned and stratified dataset of 22,640 reviews, a versioned model registry, an ANSI-compliant SQLite database that records every prediction, a low-latency Flask REST API, and a four-page executive dashboard that runs both in the browser and in Power BI. The goal throughout was to treat the model as one component of a working product rather than as the product itself.
+
+\subsection{Overview of the Organization (Aynstyn Technologies)}
+Aynstyn Technologies Private Limited is a private limited technology company that hosted this internship in the domain of Data Science and Machine Learning. The internship ran for three months and was organised around a single, complete project rather than a set of disconnected exercises: the intern was expected to take a real business problem from raw data to a working, documented system, and to explain each design decision along the way.
+
+That arrangement made the internship closer to a junior engineering role than to a classroom course. The work had a clear deliverable, the results had to be reproducible, and the system had to be usable by people who are not data scientists. Section~\ref{sec:org} describes the internship and the learning areas it covered in more detail.
+
+\subsection{Purpose of the Internship}
+Academic coursework teaches the mathematics of machine learning well, but it rarely forces the question that dominates industry practice: what does it take to make a model \textit{useful} to someone who is not a data scientist? The internship was spent answering that question for one complete project. Concretely, that meant moving beyond notebook experiments to a disciplined, modular codebase in which data ingestion, cleaning, splitting, training, evaluation, persistence, serving, and reporting are separate, tested components governed by explicit acceptance criteria.
+
+Within that broad purpose, the project set out to develop several specific competencies:
+\begin{itemize}
+    \item Command of the full machine learning lifecycle---ingestion, cleaning, stratified partitioning, NLP feature engineering, tuning, selection, serialization, and deployment---executed as one reproducible pipeline.
+    \item Practical strategies for severe class imbalance (77\% positive reviews against a 10.5\% negative minority): cost-sensitive training, smoothing, and macro-averaged evaluation.
+    \item Relational modelling of machine learning artifacts, so that reviews, model versions, and predictions remain auditable long after training finishes.
+    \item REST API engineering for inference, including input validation, latency profiling, and privacy-preserving logging.
+    \item Data storytelling for non-technical stakeholders through dashboards that answer business questions rather than display technical metrics.
+\end{itemize}
+
+\subsection{Scope of the Internship}
+The project covers the full path from a public review dataset to a working reporting system. Its scope, and its limits, are as follows:
+\begin{itemize}
+    \item \textbf{Data:} English reviews from the Women's E-Commerce Clothing Reviews dataset \cite{womens_clothing}, cleaned from 23,486 to 22,640 rows, with sentiment labels taken from the star ratings.
+    \item \textbf{Model:} classical NLP and machine learning, namely Bag-of-Words and TF-IDF features with Naive Bayes, Logistic Regression and tree-ensemble classifiers; deep-learning models were not part of the work.
+    \item \textbf{Storage and serving:} a SQLite database and a Flask REST API running on a single machine; cloud hosting and scaling were not part of the work.
+    \item \textbf{Reporting:} a four-page web dashboard and a Power BI report, both built on the same SQL views.
+    \item \textbf{Not covered:} other languages, other product categories, aspect-level sentiment and live review streams; these are listed as future enhancements in Section~\ref{sec:future}.
+\end{itemize}
+
+\subsection{Objectives of the Internship}
+The internship had six objectives:
+\begin{itemize}
+    \item To clean the review data and derive three sentiment labels from star ratings.
+    \item To build a text preprocessing pipeline that keeps negation words.
+    \item To select the best classifier using macro-F1 and fixed acceptance gates.
+    \item To store reviews, model versions and predictions in a relational database.
+    \item To serve predictions through a REST API within a 200 ms latency budget.
+    \item To report sentiment results through an interactive web and Power BI dashboard.
+\end{itemize}
+
+\section{About Aynstyn Technologies}\label{sec:org}
+
+\subsection{Internship Overview}
+The internship was carried out at \textbf{Aynstyn Technologies Private Limited} in the domain of \textbf{Data Science and Machine Learning} and lasted three months. Its deliverable was the system described in this report: a sentiment analysis and reporting platform for e-commerce reviews, built end to end from data cleaning to a deployed API and dashboards.
+
+The internship valued practical results over theory alone. Code had to run, metrics had to reconcile with the data, and design choices had to be explained and defended. That expectation shaped the project: every number in this report comes from a saved artifact of the project, and every component described in Chapter~\ref{ch:method} exists in the delivered codebase.
+
+\subsection{Learning Areas and Their Application}
+The work covered eight technical areas, from the core Python data stack to deployment and MLOps practice. Table~\ref{tab:modules} lists them together with the part of the project in which each one was put to work; the paragraphs after the table describe each area in turn.
+
+\begin{table}[tbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{No.} & \textbf{Learning area} & \textbf{Applied in the project} \\
+\midrule
+1 & Python for data science and NumPy & Project setup, numeric arrays, probability vectors \\
+2 & Pandas and data visualization with Matplotlib \& Seaborn & Data loading, cleaning, EDA figures \\
+3 & Scikit-learn, supervised learning, feature engineering \& preprocessing & \texttt{TextPreprocessor}, vectorizers, stratified split \\
+4 & Model evaluation \& selection; clustering & Macro-F1 selection, acceptance gates, K-Means complaint themes \\
+5 & Text handling, NLP, and Naive Bayes classification & Negation-aware NLP, the production MultinomialNB model \\
+6 & SQL for data science and Python--SQL integration & SQLite schema, seven views, SQLAlchemy repository \\
+7 & Flask deployment, Power BI dashboards, ensembles \& hyperparameter tuning & Flask REST API, web and Power BI dashboards, tuned RF / HGB / LR benchmarks \\
+8 & ML pipelines, best practices, and MLOps & Single-artifact pipeline, model registry, tests and CI \\
+\bottomrule
+\end{tabularx}
+\caption{Internship Learning Areas and Their Use in the Project}
+\label{tab:modules}
+\end{table}
+
+\subsection{Area-wise Learning}
+
+\paragraph{1. Python for data science and NumPy.}
+The starting point was the Python data stack: NumPy arrays, vectorized arithmetic, broadcasting, and random seeding. In the project, NumPy carries the class-probability vectors returned by the model, the confusion matrices in the evaluation report, and the fixed seed (42) that makes every split and every training run repeatable.
+
+\paragraph{2. Pandas and data visualization.}
+Pandas was used to load the raw CSV of 23,486 reviews, check its schema, drop the 845 rows with empty text and the single duplicate, and derive the three sentiment labels from star ratings. Matplotlib and Seaborn produced the exploratory analysis in Chapter~\ref{ch:method}: the label distribution, ratings by department, review length by class, and the most frequent terms per class. Each of those views was chosen because it changed a later modelling decision.
+
+\paragraph{3. Scikit-learn, supervised learning, and feature engineering.}
+The estimator and transformer interfaces of scikit-learn \cite{scikit_learn}, the train/validation/test split, and the role of preprocessing in model quality shaped the core of the code. The custom \texttt{TextPreprocessor} is written as a scikit-learn transformer so that it can be placed inside a \texttt{Pipeline} and saved with the model, which means text is cleaned the same way at training time and at prediction time. The Bag-of-Words and TF-IDF vectorizers and the stratified 70/15/15 split belong to this area too.
+
+\paragraph{4. Model evaluation, selection, and clustering.}
+Precision, recall, F1, confusion matrices, cross-validation, and the danger of reading accuracy alone on imbalanced data all mattered here. Because 77\% of the reviews are positive, the project selects models on validation \textbf{macro-F1}, uses stratified 5-fold cross-validation for tuning, and keeps the test set untouched until a single final score. K-Means with the silhouette score was applied to the negative reviews to group complaints into recurring themes such as sizing and fabric quality.
+
+\paragraph{5. Text handling, NLP, and Naive Bayes.}
+This area is the heart of the project: tokenization, stop words, lemmatization, n-grams, and the Multinomial Naive Bayes classifier. The project made one important change to the standard recipe: negation words (\textit{not}, \textit{no}, \textit{never}) are kept rather than removed as stop words, and contractions such as \textit{didn't} are expanded to \textit{not}. That change lifted test macro-F1 from 0.6556 to 0.6602, and the final production model is a tuned Multinomial Naive Bayes classifier over unigram and bigram counts.
+
+\paragraph{6. SQL and Python--SQL integration.}
+Relational design, joins, aggregation, and views were applied through SQLAlchemy. The project stores reviews, model versions, predictions, and per-class terms in four SQLite tables with CHECK constraints and foreign keys. Seven SQL views pre-aggregate the data for reporting, so the dashboards read numbers that always match the database.
+
+\paragraph{7. Flask deployment, Power BI, and advanced scikit-learn.}
+Deployment with Flask became the project's REST API, which serves single and batch predictions with input validation and a median latency of about 24 ms. Data storytelling with Power BI became a four-page report built on CSV exports from the SQL views, mirrored by a web dashboard. Ensemble methods and hyperparameter tuning were used to benchmark Random Forest and HistGradientBoosting against the Naive Bayes model with randomized and grid search; the comparison in Chapter~\ref{ch:results} shows that, on this sparse text data, the simpler model won.
+
+\paragraph{8. ML pipelines, best practices, and MLOps.}
+The last area brought the pieces together: reproducible pipelines, configuration management, model versioning, testing, and monitoring. Preprocessing, vectorization, and classification are saved as one versioned artifact with a \texttt{metadata.json} record of the data hash, seed, library versions, and metrics. A model registry table marks exactly one active version, 48 automated tests cover the data, text, database, pipeline, and API code, and a continuous-integration workflow runs them on every change.
+
+\subsection{Mentorship and Certification}
+Reviews during the internship focused on reasoning rather than results: why a metric was chosen, why the test set is used only once, and what breaks if the data changes. On completing the internship, \textbf{Aynstyn Technologies Private Limited} issued a certificate of achievement on 01 November 2026, signed by the company's Director, confirming three months of internship in the domain of Data Science and Machine Learning.
+
+\section{Organization of the Report}
+Section~\ref{sec:org} above describes the internship at Aynstyn Technologies and the learning areas it covered. Chapter~\ref{ch:method} sets out the goals and approach of the project, reviews the literature on sentiment classification, and presents the data, the system architecture, and the algorithms and methods used. Chapter~\ref{ch:results} reports the key findings and applications: the experimental results, the live demonstration, the dashboards, the advantages and limitations of the system, the skills acquired, and future enhancements. Chapter~\ref{ch:conclusion} concludes the report, and Appendix~A contains the plagiarism report.

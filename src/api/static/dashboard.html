@@ -10,7 +10,7 @@
     --accent: #2f5bea; --negative: #d32f2f; --neutral: #8a8f98; --positive: #2e7d32;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not(.force-light) {
       --bg: #12151b; --card: #1b1f27; --text: #e7eaf0; --muted: #9aa3b2; --border: #2c323d;
       --accent: #7b9bff; --negative: #ef6b6b; --neutral: #a3a3a3; --positive: #5cbf63;
     }
@@ -400,7 +400,11 @@
       const depts = [...new Set(data.by_department.map((r) => r.department_name))].sort();
       depts.forEach((d) => $("dept").append(new Option(d, d)));
       $("status").hidden = true;
-      show("overview");
+      if (new URLSearchParams(window.location.search).get("theme") === "light") {
+        document.documentElement.classList.add("force-light");
+      }
+      const initialPage = location.hash.slice(1);
+      show(PAGES[initialPage] ? initialPage : "overview");
     })
     .catch(() => { $("status").textContent = "Could not load dashboard data from the API."; });
 </script>

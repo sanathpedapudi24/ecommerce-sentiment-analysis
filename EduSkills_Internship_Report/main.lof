@@ -1,0 +1,13 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Sentiment Label Distribution across 22,640 Clean Reviews}}{12}{figure.caption.15}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Most Frequent Terms per Sentiment Class}}{13}{figure.caption.16}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces End-to-End System Architecture}}{13}{figure.caption.17}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces NLP and Machine Learning Training Pipeline}}{14}{figure.caption.18}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Relational Database Schema and Reporting Views}}{15}{figure.caption.19}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Flask REST API and Serving Architecture}}{16}{figure.caption.20}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Normalized Confusion Matrix of Active Model v1.1.0 on the Test Set}}{18}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Live Demo of the Review Sentiment Analyzer}}{20}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Dashboard Page 1: Executive Overview}}{21}{figure.caption.26}%
+\addvspace {10\p@ }
